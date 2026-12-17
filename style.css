@@ -1,1 +1,603 @@
+document.addEventListener("DOMContentLoaded", () => {
+    // ================= 1. LIVE RISING GOLDEN SPARKS CANVAS =================
+    const sparksCanvas = document.getElementById("bj-live-sparks-canvas");
+    if (sparksCanvas && sparksCanvas.getContext) {
+        const ctx = sparksCanvas.getContext("2d");
+        const embers = [];
+        const emberCount = 28;
+        for (let i = 0; i < emberCount; i++) {
+            embers.push({
+                seedX: ((i * 71 + 19) % 100) / 100,
+                baseOffset: ((i * 43) % 100) / 100,
+                radius: 1.8 + (i % 4) * 0.9,
+                phaseOffset: i
+            });
+        }
+        function resizeSparks() {
+            sparksCanvas.width = window.innerWidth;
+            sparksCanvas.height = window.innerHeight;
+        }
+        resizeSparks();
+        window.addEventListener("resize", resizeSparks);
 
+        const startTs = performance.now();
+        function drawSparks(now) {
+            if (!document.hidden) {
+                const w = sparksCanvas.width;
+                const h = sparksCanvas.height;
+                ctx.clearRect(0, 0, w, h);
+                const phase = ((now - startTs) % 5200) / 5200;
+
+                for (let i = 0; i < embers.length; i++) {
+                    const e = embers[i];
+                    const yProgress = (e.baseOffset + phase) % 1;
+                    const y = h * (1 - yProgress);
+                    const driftX = Math.sin((yProgress * 4 + e.phaseOffset) * Math.PI) * (w * 0.028);
+                    const x = w * e.seedX + driftX;
+                    const alpha = Math.max(0, Math.min(0.82, Math.sin(yProgress * Math.PI) * 0.72));
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, e.radius * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 208, 0, ${(alpha * 0.36).toFixed(3)})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, e.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 244, 184, ${(alpha * 0.92).toFixed(3)})`;
+                    ctx.fill();
+                }
+            }
+            requestAnimationFrame(drawSparks);
+        }
+        requestAnimationFrame(drawSparks);
+    }
+
+    // ================= 2. ONE-TIME POPUP LIVE INTRO =================
+    const introOverlay = document.getElementById("bj-live-intro-overlay");
+    const introCloseBtn = document.getElementById("bj-intro-close");
+    const introExploreBtn = document.getElementById("bj-intro-explore");
+    const introTopUpBtn = document.getElementById("bj-intro-topup");
+    const replayIntroBtn = document.getElementById("bj-replay-intro-btn");
+
+    function openLiveIntro() {
+        if (introOverlay) introOverlay.classList.add("show");
+    }
+    function closeLiveIntro(targetPage) {
+        if (introOverlay) introOverlay.classList.remove("show");
+        try { sessionStorage.setItem("bajiya_intro_seen", "1"); } catch (e) {}
+        if (targetPage) showPage(targetPage);
+    }
+
+    if (introOverlay && !sessionStorage.getItem("bajiya_intro_seen")) {
+        openLiveIntro();
+    }
+    if (introCloseBtn) introCloseBtn.addEventListener("click", () => closeLiveIntro());
+    if (introExploreBtn) introExploreBtn.addEventListener("click", () => closeLiveIntro("diamond"));
+    if (introTopUpBtn) introTopUpBtn.addEventListener("click", () => closeLiveIntro("order"));
+    if (replayIntroBtn) replayIntroBtn.addEventListener("click", openLiveIntro);
+
+    // ================= 3. MUSIC & THEME CONTROLS =================
+    const audio = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-toggle");
+    let isPlaying = false;
+
+    if (audio && musicBtn) {
+        musicBtn.addEventListener("click", () => {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.innerHTML = '<i class="fas fa-music"></i>';
+                musicBtn.classList.remove("playing");
+            } else {
+                audio.play().catch((err) => console.log("Playback failed:", err));
+                musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                musicBtn.classList.add("playing");
+            }
+            isPlaying = !isPlaying;
+        });
+    }
+
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle) {
+        const iconBtn = themeToggle.querySelector("i");
+        if (localStorage.getItem("theme") === "light") {
+            document.body.classList.add("light-theme");
+            if (iconBtn) iconBtn.classList.replace("fa-moon", "fa-sun");
+        }
+        themeToggle.addEventListener("click", () => {
+            document.body.classList.toggle("light-theme");
+            const isLight = document.body.classList.contains("light-theme");
+            if (iconBtn) {
+                iconBtn.classList.replace(isLight ? "fa-moon" : "fa-sun", isLight ? "fa-sun" : "fa-moon");
+            }
+            localStorage.setItem("theme", isLight ? "light" : "dark");
+        });
+    }
+
+    // ================= 4. NAVIGATION & PACK QUICK-SELECT =================
+    window.showPage = function (pageId) {
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active-page"));
+        const target = document.getElementById(pageId + "-page");
+        if (target) target.classList.add("active-page");
+
+        document.querySelectorAll(".nav-icon").forEach((icon) => icon.classList.remove("active"));
+        const navBtn = document.getElementById("nav-" + pageId);
+        if (navBtn) navBtn.classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".diamond-card, .membership-card").forEach((card) => {
+        card.addEventListener("click", () => {
+            const pkgVal = card.getAttribute("data-package");
+            const pkgSelect = document.getElementById("packageSelect");
+            if (pkgVal && pkgSelect) {
+                pkgSelect.value = pkgVal;
+            }
+            window.showPage("order");
+        });
+    });
+
+    // ================= 5. HOME BANNER SLIDER =================
+    const sliderImg = document.getElementById("slider-image");
+    if (sliderImg) {
+        const images = [
+            "https://i.postimg.cc/pLFbvFJd/banner-update-dsx-creation.jpg",
+            "https://i.ibb.co/PGVNSXx4/baiya-pynmr-pngw.png",
+            "https://i.ibb.co/Y7GmL5mM/ai-repair-20260403213619128-jpg.png"
+        ];
+        let idx = 0;
+        const dots = document.querySelectorAll(".dot");
+
+        function showSlide(i) {
+            if (i >= images.length) i = 0;
+            if (i < 0) i = images.length - 1;
+            sliderImg.src = images[i];
+            dots.forEach((d, k) => d.classList.toggle("active", k === i));
+            idx = i;
+        }
+        window.currentSlide = showSlide;
+        setInterval(() => showSlide((idx + 1) % images.length), 6000);
+        showSlide(0);
+    }
+
+    // ================= 6. STATS COUNT-UP =================
+    let statsAnimated = false;
+    function animateStats() {
+        if (statsAnimated) return;
+        statsAnimated = true;
+        const statNumbers = [
+            { element: document.getElementById("statHappy"), target: 10000, isFloat: false },
+            { element: document.getElementById("statSuccess"), target: 99.99, isFloat: true },
+            { element: document.getElementById("statDaily"), target: 100, isFloat: false },
+            { element: document.getElementById("statTime"), target: 3, isFloat: false }
+        ];
+        const duration = 1800;
+        const startTime = performance.now();
+
+        function updateCount(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(1, elapsed / duration);
+            const easeOutQuad = 1 - (1 - progress) * (1 - progress);
+            statNumbers.forEach((stat) => {
+                if (!stat.element) return;
+                let val = stat.isFloat ? stat.target * easeOutQuad : Math.floor(stat.target * easeOutQuad);
+                if (progress >= 1) val = stat.target;
+                stat.element.innerText = stat.isFloat ? val.toFixed(2) : Math.floor(val);
+            });
+            if (progress < 1) requestAnimationFrame(updateCount);
+        }
+        requestAnimationFrame(updateCount);
+    }
+
+    const statsContainerElem = document.getElementById("statsContainer");
+    if (statsContainerElem && "IntersectionObserver" in window) {
+        const statsObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting && !statsAnimated) {
+                    animateStats();
+                    statsObs.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+        statsObs.observe(statsContainerElem);
+    } else {
+        animateStats();
+    }
+
+    // ================= 7. PAYMENT METHOD SLIDER & COMING SOON FLOW =================
+    const payMethodsData = [
+        {
+            id: "ezcash",
+            name: "eZ Cash",
+            active: true,
+            imgUrl: "https://i.ibb.co/trZDHdt/images.jpg"
+        },
+        {
+            id: "binance",
+            name: "Binance",
+            active: false,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="16" fill="#FFFFFF"/><circle cx="50" cy="50" r="37" fill="#0B0E11"/><g transform="translate(50 50) rotate(45)" fill="#F3BA2F"><rect x="-19" y="-19" width="23.5" height="9"/><rect x="-19" y="-19" width="9" height="23.5"/><rect x="-4.5" y="-4.5" width="9" height="9"/><rect x="-19" y="10" width="9" height="9"/><rect x="10" y="-19" width="9" height="9"/><rect x="-4.5" y="10" width="23.5" height="9"/><rect x="10" y="-4.5" width="9" height="23.5"/></g></svg>'
+        },
+        {
+            id: "lankaqr",
+            name: "LankaQR",
+            active: false,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="16" fill="#1D1A53"/><path d="M46 18 L34 32 L34 55 L48 59 L48 54 L38 51 L38 33 L48 22 Z" fill="#C62828"/><path d="M40 31 L56 31 L60 36 L60 55 L56 52 L56 37 L42 37 Z" fill="#F57C00"/><path d="M62 35 L70 35 L63 45 L71 53 L64 53 L60 46 Z" fill="#2E7D32"/><rect x="42" y="39" width="4" height="4" fill="#FBC02D"/><rect x="49" y="39" width="4" height="4" fill="#FBC02D"/><rect x="42" y="46" width="5" height="5" fill="#FBC02D"/><rect x="50" y="47" width="4" height="4" fill="#FBC02D"/><text x="50" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14"><tspan fill="#FFFFFF">LANKA</tspan><tspan fill="#D32F2F">QR</tspan></text></svg>'
+        },
+        {
+            id: "visa",
+            name: "Visa",
+            active: false,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="16" fill="#FFFFFF"/><text x="50" y="61" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" font-size="30" letter-spacing="1" fill="#1434CB">VISA</text></svg>'
+        },
+        {
+            id: "mastercard",
+            name: "MasterCard",
+            active: false,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="16" fill="#121622"/><circle cx="38" cy="46" r="22" fill="#EB001B"/><circle cx="62" cy="46" r="22" fill="#F79E1B" fill-opacity="0.92"/><text x="50" y="51" text-anchor="middle" font-family="Arial,sans-serif" font-style="italic" font-weight="900" font-size="15.5" fill="#FFFFFF" stroke="#0B0E17" stroke-width="0.6">MasterCard</text></svg>'
+        },
+        {
+            id: "ipay",
+            name: "iPay",
+            active: false,
+            svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bjIpayG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="100" height="100" rx="16" fill="#FFFFFF"/><circle cx="50" cy="50" r="39" fill="url(#bjIpayG)"/><text x="50" y="54" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="28" fill="#FFFFFF">iPay</text><path d="M27 56 C33 76 67 76 73 56" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/></svg>'
+        }
+    ];
+
+    let bjSelectedPayMethod = null;
+    const paySlider = document.getElementById("bj-pay-slider");
+    const payDotsWrap = document.getElementById("bj-pay-dots");
+    const lockedPanel = document.getElementById("bj-pay-locked-panel");
+    const ezDetailsWrap = document.getElementById("bj-ez-details-wrap");
+    const backToEzBtn = document.getElementById("bj-back-to-ezcash");
+    const payToast = document.getElementById("bj-pay-toast");
+    const payToastOk = document.getElementById("bj-pay-popup-ok");
+
+    function showComingSoonToast() {
+        if (payToast) payToast.classList.add("show");
+    }
+
+    if (payToast && payToastOk) {
+        payToastOk.addEventListener("click", () => payToast.classList.remove("show"));
+        payToast.addEventListener("click", (e) => {
+            if (e.target === payToast) payToast.classList.remove("show");
+        });
+    }
+
+    function syncOrderVisibility() {
+        const isEz = bjSelectedPayMethod === "ezcash";
+        if (ezDetailsWrap) ezDetailsWrap.style.display = isEz ? "block" : "none";
+        if (lockedPanel) lockedPanel.style.display = isEz ? "none" : "block";
+
+        if (paySlider) {
+            paySlider.querySelectorAll(".bj-pay-card").forEach((card) => {
+                const cid = card.getAttribute("data-pay-id");
+                card.classList.toggle("bj-pay-active", isEz && cid === "ezcash");
+                card.classList.toggle("bj-pay-tapped", bjSelectedPayMethod !== null && !isEz && cid === bjSelectedPayMethod);
+            });
+        }
+    }
+
+    if (paySlider && payDotsWrap) {
+        paySlider.innerHTML = payMethodsData.map((m) => {
+            const badgeHtml = m.active
+                ? '<span class="bj-pay-badge bj-pay-badge-avail">AVAILABLE ✅</span>'
+                : '<span class="bj-pay-badge bj-pay-badge-soon">SOON</span>';
+            const mediaHtml = m.imgUrl
+                ? `<img src="${m.imgUrl}" alt="${m.name}" referrerpolicy="no-referrer">`
+                : m.svg;
+            return `<div role="button" tabindex="0" aria-disabled="${!m.active}" class="bj-pay-card ${m.active ? "" : "bj-pay-soon"}" data-pay-id="${m.id}">
+                ${badgeHtml}
+                <div class="bj-pay-logo-box">${mediaHtml}</div>
+                <div class="bj-pay-label">${m.name}</div>
+            </div>`;
+        }).join("");
+
+        payDotsWrap.innerHTML = payMethodsData
+            .map((_, idx) => `<span class="bj-pay-dot${idx === 0 ? " active" : ""}"></span>`)
+            .join("");
+
+        const dots = payDotsWrap.querySelectorAll(".bj-pay-dot");
+        paySlider.addEventListener("scroll", () => {
+            const maxScroll = paySlider.scrollWidth - paySlider.clientWidth;
+            if (maxScroll <= 0) return;
+            const idx = Math.round((paySlider.scrollLeft / maxScroll) * (payMethodsData.length - 1));
+            dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        }, { passive: true });
+
+        // Smooth ping-pong glide motion while no payment method is selected
+        paySlider.dataset.bjGlideDir = "1";
+        paySlider.dataset.bjPauseUntil = "0";
+        const pauseGlide = () => { paySlider.dataset.bjPauseUntil = String(Date.now() + 3500); };
+        paySlider.addEventListener("touchstart", pauseGlide, { passive: true });
+        paySlider.addEventListener("pointerdown", pauseGlide, { passive: true });
+        paySlider.addEventListener("wheel", pauseGlide, { passive: true });
+
+        setInterval(() => {
+            if (document.hidden || bjSelectedPayMethod !== null || paySlider.offsetParent === null) return;
+            const now = Date.now();
+            if (now < parseInt(paySlider.dataset.bjPauseUntil || "0", 10)) return;
+            const maxScroll = paySlider.scrollWidth - paySlider.clientWidth;
+            if (maxScroll <= 4) return;
+
+            const dir = parseFloat(paySlider.dataset.bjGlideDir || "1");
+            const next = paySlider.scrollLeft + dir * 2.0;
+            if (next >= maxScroll) {
+                paySlider.scrollLeft = maxScroll;
+                paySlider.dataset.bjGlideDir = "-1";
+                paySlider.dataset.bjPauseUntil = String(now + 650);
+            } else if (next <= 0) {
+                paySlider.scrollLeft = 0;
+                paySlider.dataset.bjGlideDir = "1";
+                paySlider.dataset.bjPauseUntil = String(now + 650);
+            } else {
+                paySlider.scrollLeft = next;
+            }
+        }, 60);
+
+        paySlider.querySelectorAll(".bj-pay-card").forEach((card) => {
+            card.addEventListener("click", () => {
+                pauseGlide();
+                const id = card.getAttribute("data-pay-id");
+                bjSelectedPayMethod = id;
+                syncOrderVisibility();
+                if (id !== "ezcash") {
+                    showComingSoonToast();
+                }
+                try { card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+            });
+        });
+    }
+
+    if (backToEzBtn) {
+        backToEzBtn.addEventListener("click", () => {
+            bjSelectedPayMethod = "ezcash";
+            syncOrderVisibility();
+            const ezCard = paySlider ? paySlider.querySelector('.bj-pay-card[data-pay-id="ezcash"]') : null;
+            if (ezCard) {
+                try { ezCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+            }
+        });
+    }
+    syncOrderVisibility();
+
+    window.copyEZ = function () {
+        const ez = document.getElementById("ezNumber")?.innerText || "0768795346";
+        const msg = document.getElementById("copyMessage");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ez).then(() => {
+                if (msg) {
+                    msg.classList.add("show");
+                    setTimeout(() => msg.classList.remove("show"), 2000);
+                }
+            }).catch(() => alert("Copied: " + ez));
+        } else {
+            alert("eZ Cash Number: " + ez);
+        }
+    };
+
+    // ================= 8. LOVED BY GAMERS MARQUEE + ADD REVIEW =================
+    const defaultReviews = [
+        { author: "Roshani Sampath", quote: "Supirima topup store eka! ⚡💎", rating: 5 },
+        { author: "Kaveesha Pathum", quote: "Supirima web eka, instant diamonds!", rating: 5 },
+        { author: "Prasad Madushan", quote: "Fast and safe top up ⚡❤️", rating: 5 },
+        { author: "Pasindu Rajapaksha", quote: "The best topup center in Sri Lanka.", rating: 5 },
+        { author: "Dilshan Perera", quote: "Free Fire weekly pass seconds walin awa 🔥", rating: 5 },
+        { author: "Tharushi Silva", quote: "100% trusted, lowest diamond prices 💎", rating: 5 }
+    ];
+
+    function isBlockedAuthor(name) {
+        const low = String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
+        return low === "kavindu jayawardena" || low === "nimesh bandara";
+    }
+
+    let savedReviews = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem("bajiya_web_reviews") || "[]");
+        if (Array.isArray(parsed)) {
+            savedReviews = parsed.filter((r) => r && !isBlockedAuthor(r.author));
+        }
+    } catch (e) {}
+
+    const allReviews = [...savedReviews, ...defaultReviews].filter((r) => r && !isBlockedAuthor(r.author));
+
+    const verifiedSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#10b981" aria-hidden="true"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>';
+
+    function starSvg(filled) {
+        const fill = filled ? "#ffd000" : "rgba(148,163,184,0.35)";
+        return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${fill}" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function makeReviewCardHtml(r) {
+        const initial = escapeHtml((r.author || "B").trim().charAt(0).toUpperCase());
+        const safeName = escapeHtml(r.author);
+        const safeQuote = escapeHtml(r.quote);
+        let starsHtml = "";
+        for (let s = 0; s < 5; s++) {
+            starsHtml += starSvg(s < (r.rating || 5));
+        }
+        return `<div class="bj-rev-card">
+            <div class="bj-rev-top">
+                <div class="bj-rev-avatar">${initial}</div>
+                <div style="min-width:0;flex:1;">
+                    <div class="bj-rev-name-row">
+                        <span class="bj-rev-name">${safeName}</span>
+                        <span class="bj-rev-verified-icon">${verifiedSvg}</span>
+                    </div>
+                    <div class="bj-rev-badge">VERIFIED BUYER</div>
+                </div>
+            </div>
+            <div class="bj-rev-quote">"${safeQuote}"</div>
+            <div class="bj-rev-stars">${starsHtml}</div>
+        </div>`;
+    }
+
+    function renderMarqueeRows() {
+        const row1 = document.getElementById("bj-row-1");
+        const row2 = document.getElementById("bj-row-2");
+        if (!row1 || !row2) return;
+        const r1 = allReviews.filter((_, i) => i % 2 === 0);
+        const r2 = allReviews.filter((_, i) => i % 2 === 1);
+        const h1 = (r1.length ? r1 : allReviews).map(makeReviewCardHtml).join("");
+        const h2 = (r2.length ? r2 : allReviews.slice().reverse()).map(makeReviewCardHtml).join("");
+        row1.innerHTML = h1 + h1;
+        row2.innerHTML = h2 + h2;
+    }
+    renderMarqueeRows();
+
+    const reviewsSection = document.getElementById("bajiya-reviews-section");
+    if (reviewsSection && "IntersectionObserver" in window) {
+        const revObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => reviewsSection.classList.toggle("bj-in-view", entry.isIntersecting));
+        }, { threshold: 0.05 });
+        revObs.observe(reviewsSection);
+    }
+
+    const revModal = document.getElementById("bj-review-modal");
+    const openRevBtn = document.getElementById("bj-open-add-rev");
+    const cancelRevBtn = document.getElementById("bj-rev-cancel");
+    const postRevBtn = document.getElementById("bj-rev-post");
+    const starPicker = document.getElementById("bj-star-picker");
+    let selectedStarRating = 5;
+
+    function renderStarPicker() {
+        if (!starPicker) return;
+        starPicker.innerHTML = "";
+        for (let i = 1; i <= 5; i++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "bj-star-pick-btn";
+            btn.style.color = i <= selectedStarRating ? "#ffd000" : "#334155";
+            btn.textContent = "★";
+            btn.addEventListener("click", () => {
+                selectedStarRating = i;
+                renderStarPicker();
+            });
+            starPicker.appendChild(btn);
+        }
+    }
+    renderStarPicker();
+
+    if (openRevBtn && revModal) {
+        openRevBtn.addEventListener("click", () => revModal.classList.add("show"));
+    }
+    if (cancelRevBtn && revModal) {
+        cancelRevBtn.addEventListener("click", () => revModal.classList.remove("show"));
+    }
+    if (revModal) {
+        revModal.addEventListener("click", (e) => {
+            if (e.target === revModal) revModal.classList.remove("show");
+        });
+    }
+    if (postRevBtn && revModal) {
+        postRevBtn.addEventListener("click", () => {
+            const authorEl = document.getElementById("bj-rev-author");
+            const textEl = document.getElementById("bj-rev-text");
+            const author = (authorEl?.value || "").trim();
+            const quote = (textEl?.value || "").trim();
+            if (!author || !quote || isBlockedAuthor(author)) return;
+
+            const entry = { author, quote, rating: selectedStarRating };
+            allReviews.unshift(entry);
+            savedReviews.unshift(entry);
+            try { localStorage.setItem("bajiya_web_reviews", JSON.stringify(savedReviews)); } catch (e) {}
+
+            if (authorEl) authorEl.value = "";
+            if (textEl) textEl.value = "";
+            selectedStarRating = 5;
+            renderStarPicker();
+            revModal.classList.remove("show");
+            renderMarqueeRows();
+        });
+    }
+
+    // ================= 9. ORDER FORM SUBMISSION (FORMSUBMIT + ATTACHMENT) =================
+    const orderForm = document.getElementById("orderForm");
+    const overlay = document.getElementById("processingOverlay");
+    const hiddenFrame = document.querySelector('iframe[name="hiddenFrame"]');
+
+    if (orderForm && hiddenFrame) {
+        orderForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            if (bjSelectedPayMethod !== "ezcash") {
+                alert("Please select eZ Cash as your payment method first.");
+                return;
+            }
+
+            const pkg = document.getElementById("packageSelect").value;
+            const qty = document.getElementById("quantity").value.trim();
+            const uid = document.getElementById("userId").value.trim();
+            const receiptFile = document.getElementById("receipt").files[0];
+
+            if (!pkg) { alert("Please select a package."); return; }
+            if (!qty || qty < 1 || qty > 10) { alert("Quantity must be between 1 and 10."); return; }
+            if (!uid) { alert("Game ID is required."); return; }
+            if (!receiptFile) { alert("Please upload a payment receipt (image)."); return; }
+            if (receiptFile.size > 8 * 1024 * 1024) { alert("Receipt image must be less than 8MB."); return; }
+
+            const subjectField = document.getElementById("dynamicSubject");
+            if (subjectField) {
+                subjectField.value = `🛒 NEW ORDER: ${pkg} x${qty} | Game: ${uid}`;
+            }
+
+            const submitBtn = orderForm.querySelector(".submit-btn");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting order...";
+            overlay.classList.add("active");
+            document.getElementById("processingMessage").textContent = "Submitting your order...";
+            document.getElementById("processingDetail").textContent = "Your receipt is being attached. Please wait.";
+
+            let frameLoaded = false;
+            const timeoutId = setTimeout(() => {
+                if (!frameLoaded) {
+                    frameLoaded = true;
+                    overlay.classList.remove("active");
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "⚡ Topup Confirm ⚡";
+                    alert("⚠️ Submission is taking longer than expected. Please check your internet or contact us on WhatsApp with the receipt.");
+                }
+            }, 20000);
+
+            hiddenFrame.onload = function () {
+                if (frameLoaded) return;
+                frameLoaded = true;
+                clearTimeout(timeoutId);
+
+                let success = true;
+                try {
+                    const iframeDoc = hiddenFrame.contentDocument || hiddenFrame.contentWindow.document;
+                    const bodyText = iframeDoc.body ? iframeDoc.body.innerText : "";
+                    if (/error/i.test(bodyText) && !/success|sent/i.test(bodyText)) {
+                        success = false;
+                    }
+                } catch (err) {
+                    success = true;
+                }
+
+                overlay.classList.remove("active");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "⚡ Topup Confirm ⚡";
+
+                if (success) {
+                    alert(`✅ Order submitted successfully!\n\nPackage: ${pkg}\nQuantity: ${qty}\nGame ID: ${uid}\n\nOur team will verify and deliver diamonds within minutes.\nThank you for choosing Bajiya TopUp!`);
+                    orderForm.reset();
+                    document.getElementById("packageSelect").value = "";
+                    document.getElementById("quantity").value = "1";
+                    document.getElementById("userId").value = "";
+                    document.getElementById("receipt").value = "";
+                } else {
+                    alert("⚠️ Order could not be sent. Please try again or contact us on WhatsApp with your receipt.");
+                }
+                hiddenFrame.onload = null;
+            };
+
+            orderForm.target = "hiddenFrame";
+            orderForm.submit();
+        });
+    }
+});
