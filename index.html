@@ -1,504 +1,1792 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Bajiya TopUp Store — Sri Lanka's #1 Game Top-Up Center</title>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>BAJIYA TOP UP STORE • Sri Lanka's Best Game Top-Up Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0d121f;
+      --surface-2: #141b2d;
+      --yellow: #ffd000;
+      --gold-deep: #f59e0b;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 208, 0, 0.28);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth Golden Sparks Canvas */
+    #sparksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Brand Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 9, 15, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .top-bar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #0a0e18;
+      border: 1.5px solid var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--yellow);
+      box-shadow: 0 0 14px rgba(255, 208, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.7px;
+      color: #ffffff;
+    }
+
+    .brand-title span {
+      color: var(--yellow);
+    }
+
+    .brand-domain {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .intro-replay-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--yellow);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .intro-replay-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 14px 110px;
+    }
+
+    .page {
+      display: none;
+      animation: pageFade 0.28s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Heading */
+    .hero-welcome {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      margin: 6px auto 18px;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    .hero-welcome-top {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+
+    .hero-welcome-brand {
+      display: block;
+      font-size: clamp(22px, 5.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--yellow);
+      text-shadow: 0 2px 14px rgba(255, 208, 0, 0.5);
+    }
+
+    /* Slider */
+    .slider-box {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .slider-box img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .slider-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: rgba(7, 9, 15, 0.72);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 208, 0, 0.3);
+    }
+
+    .slider-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .slider-dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--yellow);
+    }
+
+    /* Home Intro Text & Features */
+    .exp-title {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      font-size: clamp(18px, 4vw, 25px);
+      font-weight: 800;
+      color: var(--yellow);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .trust-pill {
+      max-width: 760px;
+      margin: 0 auto 24px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.65;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .feature-card {
+      background: linear-gradient(160deg, #12192b, #0b0f1b);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--yellow);
+    }
+
+    .feature-ico {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card h3 {
+      color: var(--yellow);
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 700px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--yellow);
+      margin: 6px 0 4px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 18px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--yellow);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* Package Grids */
+    .pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .pack-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .pack-card {
+      background: linear-gradient(170deg, #12192b, #0a0e18);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .pack-card:hover, .pack-card:active {
+      transform: translateY(-3px);
+      border-color: var(--yellow);
+      box-shadow: 0 8px 22px rgba(255, 208, 0, 0.2);
+    }
+
+    .pack-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      border-radius: 10px;
+    }
+
+    .pack-svg-fallback {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    .pack-card h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pack-price-btn {
+      width: 100%;
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 10px;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Order Page */
+    .order-card {
+      max-width: 580px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .order-card h2 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--yellow);
+      text-align: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+
+    .pay-slider {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+      scrollbar-width: none;
+    }
+
+    .pay-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pay-card {
+      min-width: 112px;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255, 208, 0, 0.25);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .pay-card.soon {
+      opacity: 0.62;
+    }
+
+    .pay-card.active {
+      border-color: var(--yellow);
+      background: rgba(255, 208, 0, 0.14);
+      box-shadow: 0 0 18px rgba(255, 208, 0, 0.28);
+      opacity: 1;
+    }
+
+    .pay-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pay-badge.avail {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .pay-badge.soon {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .pay-logo-box {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 6px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-logo-box img, .pay-logo-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pay-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pay-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pay-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pay-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .pay-dot.active {
+      background: var(--yellow);
+      width: 18px;
+      border-radius: 999px;
+    }
+
+    .locked-panel {
+      background: rgba(255, 208, 0, 0.1);
+      border: 1.5px solid var(--yellow);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .locked-panel-btn {
+      margin-top: 12px;
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-weight: 900;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .ez-box {
+      background: #141824;
+      border: 1px solid rgba(255, 208, 0, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .ez-num-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .ez-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--yellow);
+      letter-spacing: 1.5px;
+    }
+
+    .copy-btn {
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .after-pay-box {
+      background: rgba(255, 208, 0, 0.12);
+      border: 1.5px solid var(--yellow);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    .after-pay-box strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .order-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--yellow);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .form-ctrl {
+      width: 100%;
+      background: #07090f;
+      border: 1.5px solid rgba(255, 208, 0, 0.55);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-ctrl:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.22);
+    }
+
+    .submit-btn {
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    /* About Page */
+    .about-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+    }
+
+    .about-story {
+      background: rgba(7, 9, 15, 0.65);
+      border-left: 4px solid var(--yellow);
+      border-radius: 16px;
+      padding: 18px 16px;
+      line-height: 1.72;
+      font-size: 14px;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .support-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .social-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14.5px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .social-btn.wa { background: #16a34a; }
+    .social-btn.tg { background: #0284c7; }
+
+    /* LOVED BY GAMERS Marquee */
+    .reviews-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .reviews-title {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      font-size: 23px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .reviews-title span {
+      color: var(--yellow);
+    }
+
+    .reviews-sub {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .marquee-wrap {
+      overflow: hidden;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 12px;
+      width: max-content;
+    }
+
+    .marquee-left {
+      animation: scrollLeft 32s linear infinite;
+    }
+
+    .marquee-right {
+      animation: scrollRight 34s linear infinite;
+    }
+
+    @keyframes scrollLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes scrollRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .rev-card {
+      width: 245px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .rev-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .rev-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 208, 0, 0.16);
+      color: var(--yellow);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rev-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .rev-verified {
+      font-size: 9.5px;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .rev-quote {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.45;
+      min-height: 36px;
+      margin-bottom: 8px;
+    }
+
+    .rev-stars {
+      color: var(--yellow);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .add-rev-wrap {
+      text-align: center;
+      margin: 18px 0 26px;
+    }
+
+    .add-rev-btn {
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .store-footer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 16px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .footer-cols {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 16px 0;
+      text-align: left;
+    }
+
+    .footer-cols h4 {
+      color: var(--yellow);
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .footer-cols div, .footer-cols a {
+      font-size: 13px;
+      color: #cbd5e1;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .verified-pill {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(13, 18, 31, 0.96);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: flex;
+      gap: 4px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-btn.active {
+      background: var(--yellow);
+      color: #07090f;
+    }
+
+    /* Modals & Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 11, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 470px;
+      background: radial-gradient(circle at top, #171f33 0%, #07090f 75%);
+      border: 1.6px solid rgba(255, 208, 0, 0.78);
+      border-radius: 26px;
+      padding: 18px 18px 22px;
+      text-align: center;
+      box-shadow: 0 0 42px rgba(255, 208, 0, 0.25);
+    }
+
+    .intro-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .intro-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .intro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #131a2b;
+      border: 1px solid rgba(255, 208, 0, 0.55);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      margin-bottom: 16px;
+    }
+
+    .intro-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+
+    .intro-h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .intro-h1 .w1 { display: block; font-size: 24px; color: #ffffff; }
+    .intro-h1 .w2 { display: block; font-size: 42px; color: var(--yellow); text-shadow: 0 0 22px rgba(255, 208, 0, 0.65); }
+    .intro-h1 .w3 { display: block; font-size: 36px; color: var(--yellow); }
+    .intro-h1 .w4 { display: block; font-size: 28px; color: #fef08a; letter-spacing: 4px; }
+
+    .intro-desc {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .intro-desc span {
+      color: var(--yellow);
+    }
+
+    .intro-btn-primary {
+      width: 100%;
+      background: var(--yellow);
+      color: #07090f;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .intro-btn-secondary {
+      width: 100%;
+      background: #0d121f;
+      color: #ffffff;
+      border: 1.3px solid rgba(255, 208, 0, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .intro-foot {
+      font-size: 10px;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Payment & Review Modals */
+    .dialog-card {
+      width: 100%;
+      max-width: 420px;
+      background: #0e1320;
+      border: 1.5px solid var(--yellow);
+      border-radius: 20px;
+      padding: 20px 16px;
+    }
+
+    .dialog-card h3 {
+      color: var(--yellow);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .star-pick {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .star-btn.on {
+      color: var(--yellow);
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 6px solid rgba(255, 208, 0, 0.25);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-    <!-- Smooth Live Yellow-Gold Ambient Overlay + Rising Golden Sparks -->
-    <div id="bj-live-yellow-overlay" aria-hidden="true">
-        <div class="bj-wash-vertical"></div>
-        <div class="bj-wash-sides"></div>
-        <canvas id="bj-live-sparks-canvas"></canvas>
+  <canvas id="sparksCanvas"></canvas>
+
+  <!-- Top Brand Header -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-mark" onclick="showPage('home')">
+        <div class="brand-badge">B⚡</div>
+        <div>
+          <div class="brand-title">BAJIYA <span>TOP UP 💎</span></div>
+          <div class="brand-domain">www.bajiyatopup.store</div>
+        </div>
+      </div>
+      <button type="button" class="intro-replay-btn" onclick="openIntro()">⚡ INTRO</button>
     </div>
+  </header>
 
-    <!-- One-Time Popup Live Intro Overlay -->
-    <div id="bj-live-intro-overlay" class="bj-intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="bj-intro-heading">
-        <div class="bj-intro-card">
-            <div class="bj-intro-bg-glow"></div>
-            <div class="bj-intro-topbar">
-                <div class="bj-intro-brand">
-                    <div class="bj-intro-crest">
-                        <span class="bj-intro-ring"></span>
-                        <span class="bj-intro-crest-inner">B⚡</span>
-                    </div>
-                    <div>
-                        <div class="bj-intro-brand-title">BAJIYA <span>STORE</span></div>
-                        <div class="bj-intro-brand-sub">GAME TOP-UP PLATFORM</div>
-                    </div>
-                </div>
-                <button type="button" id="bj-intro-close" class="bj-intro-close" aria-label="Close intro">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
+  <main class="main-wrap">
+    <!-- HOME PAGE -->
+    <section id="home-page" class="page active">
+      <h1 class="hero-welcome">
+        <span class="hero-welcome-top">WELCOME TO</span>
+        <span class="hero-welcome-brand">BAJIYA TOP UP STORE</span>
+      </h1>
 
-            <div class="bj-intro-pill">
-                <span class="bj-intro-dot"></span>
-                <span>SRI LANKA'S BEST GAME TOP-UP PLATFORM</span>
-            </div>
-
-            <h2 id="bj-intro-heading" class="bj-intro-headline">
-                <span class="bj-intro-w1">Welcome..</span>
-                <span class="bj-intro-w2">BAJIYA</span>
-                <span class="bj-intro-w3">Top Up</span>
-                <span class="bj-intro-w4">S T O R E</span>
-            </h2>
-
-            <p class="bj-intro-tagline">
-                Top up your favorite games quickly and easily anywhere with the
-                <span>best top-up platform in Sri Lanka</span> at low prices 💎
-            </p>
-
-            <button type="button" id="bj-intro-explore" class="bj-intro-btn-primary">
-                <i class="fas fa-layer-group"></i> EXPLORE SERVICES 💎
-            </button>
-
-            <button type="button" id="bj-intro-topup" class="bj-intro-btn-secondary">
-                <i class="fas fa-bolt"></i> TOP UP NOW • www.bajiyatopup.store
-            </button>
-
-            <div class="bj-intro-footer">TRUSTED PAYMENT PARTNERS • BAJIYA TOP UP STORE 💎</div>
+      <div class="slider-box">
+        <img id="sliderImg" src="https://i.postimg.cc/pLFbvFJd/banner-update-dsx-creation.jpg" alt="Bajiya TopUp Banner" />
+        <div class="slider-dots" id="sliderDots">
+          <span class="slider-dot active" onclick="setSlide(0)"></span>
+          <span class="slider-dot" onclick="setSlide(1)"></span>
+          <span class="slider-dot" onclick="setSlide(2)"></span>
         </div>
+      </div>
+
+      <h2 class="exp-title">The Best Free Fire Top-Up Experience In Sri Lanka</h2>
+      <div class="trust-pill">
+        Discover why thousands of gamers trust <strong>Bajiya TopUp</strong> for instant, cheap and secure top-up — we are dedicated to providing the fastest service for Free Fire.
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-ico">🛡️</div>
+          <h3>Secure & Trusted Service</h3>
+          <p>100% safe transactions</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-ico">🏷️</div>
+          <h3>Unbeatable Local Prices</h3>
+          <p>Best rates in Sri Lanka</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-ico">⚡</div>
+          <h3>Instant Automated Delivery</h3>
+          <p>Get diamonds in seconds</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div>😊</div>
+          <div class="stat-val" id="statHappy">10,000+</div>
+          <div class="stat-lbl">Happy Customers</div>
+        </div>
+        <div class="stat-card">
+          <div>📈</div>
+          <div class="stat-val" id="statSuccess">99.99%</div>
+          <div class="stat-lbl">Success Rate</div>
+        </div>
+        <div class="stat-card">
+          <div>🔥</div>
+          <div class="stat-val" id="statDaily">100+</div>
+          <div class="stat-lbl">Daily Avg Topup</div>
+        </div>
+        <div class="stat-card">
+          <div>⏱️</div>
+          <div class="stat-val" id="statTime">3 min</div>
+          <div class="stat-lbl">Avg Delivery Time</div>
+        </div>
+      </div>
+
+      <!-- LOVED BY GAMERS 2-Row Marquee -->
+      <section class="reviews-section">
+        <h2 class="reviews-title">LOVED BY <span>GAMERS</span></h2>
+        <div class="reviews-sub">REAL REVIEWS FROM REAL PLAYERS</div>
+        <div class="marquee-wrap"><div id="revRow1" class="marquee-track marquee-left"></div></div>
+        <div class="marquee-wrap"><div id="revRow2" class="marquee-track marquee-right"></div></div>
+        <div class="add-rev-wrap">
+          <button type="button" class="add-rev-btn" onclick="openReviewModal()">✍️ ADD REVIEW ⚡</button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="store-footer">
+        <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:17px;">BAJIYA <span style="color:var(--yellow);">TOP UP 💎</span></div>
+        <p style="font-size:12.5px;color:var(--muted);max-width:460px;margin:8px auto 0;">
+          Your trusted partner for fast, secure, and reliable automated game top-ups in Sri Lanka — anytime, anywhere.
+        </p>
+        <div class="footer-cols">
+          <div>
+            <h4>EXPLORE</h4>
+            <a onclick="showPage('diamond')">Diamonds & Packs</a>
+            <a onclick="showPage('membership')">Memberships & VIP</a>
+            <a onclick="showPage('about')">24/7 Help Desk</a>
+          </div>
+          <div>
+            <h4>CONTACT US</h4>
+            <div>🌐 www.bajiyatopup.store</div>
+            <div>✉️ bajiyatopup@gmail.com</div>
+          </div>
+        </div>
+        <div class="verified-pill">⭐ Verified Reviews • 4.9 / 5</div>
+        <div style="font-size:10.5px;color:var(--muted);">BAJIYA TOP UP STORE 💎 • Independent digital game top-up storefront.</div>
+      </footer>
+    </section>
+
+    <!-- DIAMOND PAGE -->
+    <section id="diamond-page" class="page">
+      <div class="sec-head">💎 Diamond Packages</div>
+      <div class="pack-grid" id="diamondGrid"></div>
+    </section>
+
+    <!-- MEMBERSHIP PAGE -->
+    <section id="membership-page" class="page">
+      <div class="sec-head">👑 Memberships</div>
+      <div class="pack-grid" id="membershipGrid"></div>
+    </section>
+
+    <!-- ORDER PAGE -->
+    <section id="order-page" class="page">
+      <div class="order-card">
+        <h2>Payment Method</h2>
+        <div id="paySlider" class="pay-slider"></div>
+        <div class="pay-hint">← Tap a payment method to select →</div>
+        <div id="payDots" class="pay-dots"></div>
+
+        <!-- Shown before selecting eZ Cash or when SOON method is tapped -->
+        <div id="lockedPanel" class="locked-panel">
+          <div style="color:#ffd000;font-weight:900;font-size:15px;">COMING SOON ⏳</div>
+          <div style="color:#ffd000;font-size:13px;font-weight:700;margin-top:6px;">
+            Coming Soon - Currently only eZ Cash is available.
+          </div>
+          <button type="button" class="locked-panel-btn" onclick="selectPayMethod('ezcash')">Select eZ Cash ✅</button>
+        </div>
+
+        <!-- Shown ONLY after selecting eZ Cash -->
+        <div id="ezOrderSection" style="display:none;">
+          <div class="ez-box">
+            <div>
+              <div class="ez-num-lbl">eZ CASH NUMBER</div>
+              <div class="ez-num" id="ezNumber">0768795346</div>
+            </div>
+            <button type="button" class="copy-btn" id="copyEzBtn" onclick="copyEZ()">📋 Copy</button>
+          </div>
+
+          <div class="after-pay-box">
+            <strong>After payment:</strong>
+            Pay the amount for your selected pack, then send your payment receipt and your Free Fire Game UID. We will check your order and complete your Top Up.
+          </div>
+
+          <form id="orderForm" class="order-form" action="https://formsubmit.co/bajiyatopup@gmail.com" method="POST" enctype="multipart/form-data" target="hiddenFrame">
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_subject" id="dynamicSubject" value="🛒 NEW BAJIYA TOPUP ORDER" />
+            <input type="hidden" name="_replyto" value="customer@bajiyatopup.store" />
+
+            <div>
+              <label class="form-lbl" for="packageSelect">👑 Select Package</label>
+              <select id="packageSelect" name="Package" class="form-ctrl" required>
+                <option value="" disabled selected>✦ Choose a package ✦</option>
+                <option value="Diamond ×25 (LKR 85)">💎 Diamond ×25 — LKR 85</option>
+                <option value="Diamond ×100 (LKR 295)">💎 Diamond ×100 — LKR 295</option>
+                <option value="Diamond ×310 (LKR 870)">💎 Diamond ×310 — LKR 870</option>
+                <option value="Diamond ×520 (LKR 1480)">💎 Diamond ×520 — LKR 1480</option>
+                <option value="Diamond ×1060 (LKR 2790)">💎 Diamond ×1060 — LKR 2790</option>
+                <option value="Diamond ×2180 (LKR 5990)">💎 Diamond ×2180 — LKR 5990</option>
+                <option value="Diamond ×5600 (LKR 13900)">💎 Diamond ×5600 — LKR 13900</option>
+                <option value="Diamond ×11500 (LKR 28500)">💎 Diamond ×11500 — LKR 28500</option>
+                <option value="Weekly Lite (LKR 100)">✨ Weekly Lite — LKR 100</option>
+                <option value="Weekly (LKR 500)">✨ Weekly — LKR 500</option>
+                <option value="Weekly Max (LKR 600)">✨ Weekly Max — LKR 600</option>
+                <option value="Monthly (LKR 2470)">✨ Monthly — LKR 2470</option>
+                <option value="Vip Pack (LKR 2970)">👑 Vip Pack — LKR 2970</option>
+                <option value="Vip Max (LKR 3070)">👑 Vip Max — LKR 3070</option>
+                <option value="Super Vip (LKR 4470)">👑 Super Vip — LKR 4470</option>
+                <option value="Super Vip Max (LKR 8940)">👑 Super Vip Max — LKR 8940</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-lbl" for="quantity">📊 Quantity</label>
+              <input id="quantity" name="Quantity" type="number" min="1" max="10" value="1" class="form-ctrl" required />
+            </div>
+
+            <div>
+              <label class="form-lbl" for="userId">🎮 Your Game ID (Free Fire UID)</label>
+              <input id="userId" name="Game_ID" type="text" placeholder="Enter your Free Fire Game UID" class="form-ctrl" required />
+            </div>
+
+            <div>
+              <label class="form-lbl" for="receipt">📸 Upload Payment Receipt</label>
+              <input id="receipt" name="attachment" type="file" accept="image/jpeg,image/png,image/jpg" class="form-ctrl" required />
+              <small style="color:var(--yellow);display:block;margin-top:5px;">Max 8MB (JPG, PNG) — Receipt will be attached to your order</small>
+            </div>
+
+            <button type="submit" id="submitOrderBtn" class="submit-btn">⚡ Topup Confirm ⚡</button>
+          </form>
+
+          <p style="text-align:center;margin-top:16px;color:var(--yellow);font-size:12.5px;font-weight:700;">
+            ✅ Bajiya Auto ID Topup Center — We'll confirm within minutes
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT PAGE -->
+    <section id="about-page" class="page">
+      <div class="sec-head">ℹ️ About Us</div>
+      <div class="about-card">
+        <div class="about-story">
+          <span style="color:#ffd000;font-weight:800;letter-spacing:0.6px;">WELCOME TO BAJIYA STORE</span><br><br>
+          𝗧𝗼𝗽 𝘂𝗽 𝘆𝗼𝘂𝗿 𝗳𝗮𝘃𝗼𝗿𝗶𝘁𝗲 𝗴𝗮𝗺𝗲𝘀 𝗹𝗶𝗸𝗲 𝗙𝗿𝗲𝗲 𝗙𝗶𝗿𝗲 𝗾𝘂𝗶𝗰𝗸𝗹𝘆 𝗮𝗻𝗱 𝗲𝗮𝘀𝗶𝗹𝘆 𝗮𝗻𝘆𝘄𝗵𝗲𝗿𝗲 𝘄𝗶𝘁𝗵 𝘁𝗵𝗲 𝗯𝗲𝘀𝘁 𝘁𝗼𝗽-𝘂𝗽 𝗽𝗹𝗮𝘁𝗳𝗼𝗿𝗺 𝗶𝗻 𝗦𝗿𝗶 𝗟𝗮𝗻𝗸𝗮 𝗮𝘁 𝗹𝗼𝘄 𝗽𝗿𝗶𝗰𝗲𝘀 💎<br><br>
+          ✅ 100% Secure &amp; Trusted STORE<br>
+          ✅ FAST 24Hr SERVICE<br>
+          ✅ LOWEST PRICES AND OFFERS<br><br>
+          🔖 We are committed to providing a simple, fast, and reliable service for all our customers across Sri Lanka.<br><br>
+          Our main goal is to make your experience easy from start to finish. You can browse our services, place your order, and complete your payment without any complications. We believe in transparency, trust, and excellent customer support.<br><br>
+          Currently, we offer eZ Cash as our payment option. eZ Cash is one of the most popular and easiest payment methods in Sri Lanka, and it allows many of our customers to pay quickly and safely using their mobile phone.<br><br>
+          <span style="color:#ffd000;font-weight:800;font-size:15px;">How To Top Up</span><br><br>
+          When you Top Up, first select the pack you need. Then pay the amount for the selected pack through the eZ Cash payment option. After you have paid, you only need to send us the payment receipt. Once we receive your receipt, your Top Up will be checked quickly and your Top Up will be Done ✅<br><br>
+          @BAJIYA : BEST FREE FIRE Content Creator AND LOW PRICE FAST TOPUP SELLER in SRI LANKA 🇱🇰
+        </div>
+
+        <h3 style="color:var(--yellow);margin-bottom:12px;">👤 Customer Support</h3>
+        <a class="support-row" href="tel:+94771317084">📞 : +94 77 131 7084</a>
+        <a class="support-row" href="mailto:bajiyatopup@gmail.com">✉️ : bajiyatopup@gmail.com</a>
+        <div class="support-row">📍 : Kandy, Sri Lanka</div>
+
+        <div class="social-row">
+          <a href="https://wa.me/94771317084" target="_blank" class="social-btn wa">💬 WhatsApp</a>
+          <a href="https://t.me/bajiyaeditz" target="_blank" class="social-btn tg">✈️ Telegram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Nav -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-home" onclick="showPage('home')">🏠 Home</button>
+    <button type="button" class="nav-btn" id="nav-diamond" onclick="showPage('diamond')">💎 Diamond</button>
+    <button type="button" class="nav-btn" id="nav-membership" onclick="showPage('membership')">👑 VIP</button>
+    <button type="button" class="nav-btn" id="nav-order" onclick="showPage('order')">🛒 Order</button>
+    <button type="button" class="nav-btn" id="nav-about" onclick="showPage('about')">ℹ️ About</button>
+  </nav>
+
+  <!-- LIVE INTRO OVERLAY -->
+  <div id="liveIntroOverlay" class="modal-backdrop">
+    <div class="intro-card">
+      <div class="intro-top">
+        <div class="brand-mark" onclick="closeIntro('home')">
+          <div class="brand-badge">B⚡</div>
+          <div>
+            <div class="brand-title">BAJIYA <span>STORE</span></div>
+            <div class="brand-domain">GAME TOP-UP PLATFORM</div>
+          </div>
+        </div>
+        <button type="button" class="intro-close" onclick="closeIntro('home')" aria-label="Close">✕</button>
+      </div>
+
+      <div class="intro-pill"><span class="intro-dot"></span>SRI LANKA'S BEST GAME TOP-UP PLATFORM</div>
+      <div class="intro-h1">
+        <span class="w1">Welcome..</span>
+        <span class="w2">BAJIYA</span>
+        <span class="w3">Top Up</span>
+        <span class="w4">S T O R E</span>
+      </div>
+      <p class="intro-desc">
+        Top up your favorite games quickly and easily anywhere with the <span>best top-up platform in Sri Lanka</span> at low prices 💎
+      </p>
+      <button type="button" class="intro-btn-primary" onclick="closeIntro('diamond')">EXPLORE SERVICES 💎</button>
+      <button type="button" class="intro-btn-secondary" onclick="closeIntro('order')">⚡ TOP UP NOW • www.bajiyatopup.store</button>
+      <div class="intro-foot">TRUSTED PAYMENT PARTNERS • BAJIYA TOP UP STORE 💎</div>
     </div>
+  </div>
 
-    <!-- Top Store Header Bar -->
-    <header class="bj-topbar">
-        <div class="bj-topbar-brand" onclick="showPage('home')" role="button" tabindex="0">
-            <div class="bj-topbar-logo">B⚡</div>
-            <div class="bj-topbar-text">
-                <div class="bj-topbar-name-row">
-                    <span class="bj-topbar-name">BAJ<span class="bj-gold">⚡</span>IYA</span>
-                    <span class="bj-topbar-pill">TOP UP 💎</span>
-                </div>
-                <div class="bj-topbar-domain">www.bajiyatopup.store</div>
-            </div>
+  <!-- PAYMENT COMING SOON POPUP -->
+  <div id="payModal" class="modal-backdrop" onclick="if(event.target===this) closePayModal()">
+    <div class="dialog-card">
+      <h3>PAYMENT METHODS</h3>
+      <div style="background:#07090f;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;">
+        <div style="color:#34d399;font-weight:800;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:4px 8px;margin-bottom:6px;">
+          eZ Cash - AVAILABLE ✅
         </div>
-
-        <div class="bj-topbar-actions">
-            <button type="button" id="bj-replay-intro-btn" class="bj-top-btn" title="Live Intro" aria-label="Show Live Intro">
-                <i class="fas fa-bolt"></i>
-            </button>
-            <button type="button" id="theme-toggle" class="bj-top-btn" title="Toggle light/dark mode" aria-label="Toggle theme">
-                <i class="fas fa-moon"></i>
-            </button>
-            <button type="button" id="music-toggle" class="bj-top-btn" title="Play / Pause music" aria-label="Toggle music">
-                <i class="fas fa-music"></i>
-            </button>
-        </div>
-    </header>
-
-    <audio id="bg-music" src="https://files.catbox.moe/t7oqpq.mp3" loop preload="none" style="display: none;"></audio>
-
-    <!-- Navigation Dock (Bottom on mobile, Right on desktop) -->
-    <nav class="side-nav" aria-label="Store Navigation">
-        <button class="nav-icon active" onclick="showPage('home')" id="nav-home" type="button">
-            <i class="fas fa-home"></i><span>Home</span>
-        </button>
-        <button class="nav-icon" onclick="showPage('diamond')" id="nav-diamond" type="button">
-            <i class="fas fa-gem"></i><span>Diamond</span>
-        </button>
-        <button class="nav-icon" onclick="showPage('membership')" id="nav-membership" type="button">
-            <i class="fas fa-crown"></i><span>Membership</span>
-        </button>
-        <button class="nav-icon" onclick="showPage('order')" id="nav-order" type="button">
-            <i class="fas fa-shopping-cart"></i><span>Order</span>
-        </button>
-        <button class="nav-icon" onclick="showPage('about')" id="nav-about" type="button">
-            <i class="fas fa-info-circle"></i><span>About</span>
-        </button>
-    </nav>
-
-    <main class="content">
-        <!-- Home Page -->
-        <div id="home-page" class="page active-page">
-            <header class="page-header">
-                <h1 class="store-name bj-hero-welcome-title">
-                    <span class="bj-hero-welcome-top">WELCOME TO</span><br>
-                    <span class="bj-hero-welcome-brand">BAJIYA TOP UP STORE</span>
-                </h1>
-            </header>
-
-            <div class="slider-container">
-                <img id="slider-image" src="https://i.postimg.cc/pLFbvFJd/banner-update-dsx-creation.jpg" alt="Bajiya TopUp Banner" referrerpolicy="no-referrer">
-                <div class="slider-indicators">
-                    <span class="dot active" onclick="currentSlide(0)"></span>
-                    <span class="dot" onclick="currentSlide(1)"></span>
-                    <span class="dot" onclick="currentSlide(2)"></span>
-                </div>
-            </div>
-
-            <section class="home-categories">
-                <div class="best-experience">The Best Free Fire Top-Up Experience In Sri Lanka</div>
-                <div class="trust-text">Discover why thousands of gamers trust Bajiya TopUp for instant, cheap and secure top-up — we are dedicated to providing the fastest service for Free Fire.</div>
-
-                <div class="yellow-feature-grid">
-                    <div class="yellow-feature-card">
-                        <i class="fas fa-shield-alt"></i>
-                        <h3>Secure &amp; Trusted Service</h3>
-                        <p>100% safe transactions</p>
-                    </div>
-                    <div class="yellow-feature-card">
-                        <i class="fas fa-tags"></i>
-                        <h3>Unbeatable Local Prices</h3>
-                        <p>Best rates in Sri Lanka</p>
-                    </div>
-                    <div class="yellow-feature-card">
-                        <i class="fas fa-bolt"></i>
-                        <h3>Instant Automated Delivery</h3>
-                        <p>Get diamonds in seconds</p>
-                    </div>
-                </div>
-
-                <div class="stats-container" id="statsContainer">
-                    <div class="stat-card" data-counted="false">
-                        <div class="stat-icon"><i class="fas fa-smile-wink"></i></div>
-                        <div class="stat-number"><span class="stat-number-value" id="statHappy" data-target="10000">0</span><span class="stat-number-suffix">+</span></div>
-                        <div class="stat-label">Happy Customers</div>
-                    </div>
-                    <div class="stat-card" data-counted="false">
-                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
-                        <div class="stat-number"><span class="stat-number-value" id="statSuccess" data-target="99.99">0</span><span class="stat-number-suffix">%</span></div>
-                        <div class="stat-label">Success Rate</div>
-                    </div>
-                    <div class="stat-card" data-counted="false">
-                        <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
-                        <div class="stat-number"><span class="stat-number-value" id="statDaily" data-target="100">0</span><span class="stat-number-suffix">+</span></div>
-                        <div class="stat-label">Daily Avg Topup</div>
-                    </div>
-                    <div class="stat-card" data-counted="false">
-                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
-                        <div class="stat-number"><span class="stat-number-value" id="statTime" data-target="3">0</span><span class="stat-number-suffix"> min</span></div>
-                        <div class="stat-label">Avg Delivery Time</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- LOVED BY GAMERS 2-Row Review Marquee at Bottom of Home -->
-            <section id="bajiya-reviews-section" class="bj-in-view">
-                <div class="bj-rev-header">
-                    <h2 class="bj-rev-title">LOVED BY <span>GAMERS</span></h2>
-                    <div class="bj-rev-sub">REAL REVIEWS FROM REAL PLAYERS</div>
-                </div>
-                <div class="bj-marquee-wrap">
-                    <div id="bj-row-1" class="bj-marquee-track bj-track-left"></div>
-                </div>
-                <div class="bj-marquee-wrap">
-                    <div id="bj-row-2" class="bj-marquee-track bj-track-right"></div>
-                </div>
-                <div class="bj-add-wrap">
-                    <button type="button" id="bj-open-add-rev" class="bj-add-btn">
-                        <i class="fas fa-pen"></i>
-                        <span>ADD REVIEW ⚡</span>
-                    </button>
-                </div>
-            </section>
-        </div>
-
-        <!-- Diamond Page -->
-        <div id="diamond-page" class="page">
-            <header class="page-header">
-                <h1 class="store-name">
-                    <span class="bj-title-icon-wrap"><img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond" referrerpolicy="no-referrer"></span>
-                    Diamond
-                </h1>
-            </header>
-            <section class="products">
-                <h2>Diamond Packages</h2>
-                <div class="diamond-grid">
-                    <div class="diamond-card" data-package="Diamond ×25">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×25" referrerpolicy="no-referrer">
-                        <h3>diamond ×25</h3>
-                        <button type="button" class="diamond-btn">LKR 85</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×100">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×100" referrerpolicy="no-referrer">
-                        <h3>diamond ×100</h3>
-                        <button type="button" class="diamond-btn">LKR 295</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×310">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×310" referrerpolicy="no-referrer">
-                        <h3>diamond ×310</h3>
-                        <button type="button" class="diamond-btn">LKR 870</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×520">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×520" referrerpolicy="no-referrer">
-                        <h3>diamond ×520</h3>
-                        <button type="button" class="diamond-btn">LKR 1480</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×1060">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×1060" referrerpolicy="no-referrer">
-                        <h3>diamond ×1060</h3>
-                        <button type="button" class="diamond-btn">LKR 2790</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×2180">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×2180" referrerpolicy="no-referrer">
-                        <h3>diamond ×2180</h3>
-                        <button type="button" class="diamond-btn">LKR 5990</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×5600">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×5600" referrerpolicy="no-referrer">
-                        <h3>diamond ×5600</h3>
-                        <button type="button" class="diamond-btn">LKR 13900</button>
-                    </div>
-                    <div class="diamond-card" data-package="Diamond ×11500">
-                        <img src="https://files.catbox.moe/xx6e0h.png" alt="Diamond ×11500" referrerpolicy="no-referrer">
-                        <h3>diamond ×11500</h3>
-                        <button type="button" class="diamond-btn">LKR 28500</button>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Membership Page -->
-        <div id="membership-page" class="page">
-            <header class="page-header">
-                <h1 class="store-name">
-                    <span class="bj-title-icon-wrap"><img src="https://files.catbox.moe/9mjdk7.png" alt="Membership" referrerpolicy="no-referrer"></span>
-                    Membership
-                </h1>
-            </header>
-            <section class="products">
-                <h2>Membership Packages</h2>
-                <div class="membership-grid">
-                    <div class="membership-card" data-package="weekly lite">
-                        <img src="https://files.catbox.moe/62d7bh.png" alt="Weekly Lite" referrerpolicy="no-referrer">
-                        <h3>Weekly Lite</h3>
-                        <button type="button" class="price-btn">LKR 100</button>
-                    </div>
-                    <div class="membership-card" data-package="weekly">
-                        <img src="https://files.catbox.moe/9mjdk7.png" alt="Weekly" referrerpolicy="no-referrer">
-                        <h3>Weekly</h3>
-                        <button type="button" class="price-btn">LKR 500</button>
-                    </div>
-                    <div class="membership-card" data-package="weekly max">
-                        <img src="https://files.catbox.moe/hgmq0b.png" alt="Weekly Max" referrerpolicy="no-referrer">
-                        <h3>Weekly Max</h3>
-                        <button type="button" class="price-btn">LKR 600</button>
-                    </div>
-                    <div class="membership-card" data-package="monthly">
-                        <img src="https://files.catbox.moe/07o1cr.png" alt="Monthly" referrerpolicy="no-referrer">
-                        <h3>Monthly</h3>
-                        <button type="button" class="price-btn">LKR 2470</button>
-                    </div>
-                    <div class="membership-card" data-package="vip pack">
-                        <img src="https://files.catbox.moe/lr8vrx.png" alt="Vip Pack" referrerpolicy="no-referrer">
-                        <h3>Vip Pack</h3>
-                        <button type="button" class="price-btn">LKR 2970</button>
-                    </div>
-                    <div class="membership-card" data-package="vip Max">
-                        <img src="https://files.catbox.moe/a6t2t8.png" alt="Vip Max" referrerpolicy="no-referrer">
-                        <h3>Vip Max</h3>
-                        <button type="button" class="price-btn">LKR 3070</button>
-                    </div>
-                    <div class="membership-card" data-package="Super Vip">
-                        <img src="https://files.catbox.moe/ta4zsc.png" alt="Super Vip" referrerpolicy="no-referrer">
-                        <h3>Super Vip</h3>
-                        <button type="button" class="price-btn">LKR 4470</button>
-                    </div>
-                    <div class="membership-card" data-package="Super Vip Max">
-                        <img src="https://files.catbox.moe/zpjtng.png" alt="Super Vip Max" referrerpolicy="no-referrer">
-                        <h3>Super Vip Max</h3>
-                        <button type="button" class="price-btn">LKR 8940</button>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Order Page -->
-        <div id="order-page" class="page">
-            <header class="page-header">
-                <h1 class="store-name">Order</h1>
-            </header>
-            <div class="order-container">
-                <h2>Payment Method</h2>
-
-                <!-- Horizontal Swipeable & Auto-Gliding Payment Method Slider -->
-                <div id="bj-pay-section" class="bj-pay-section">
-                    <div id="bj-pay-slider" class="bj-pay-slider"></div>
-                    <div class="bj-pay-swipe-hint">← Tap a payment method to select →</div>
-                    <div id="bj-pay-dots" class="bj-pay-dots"></div>
-                </div>
-
-                <!-- Shown below slider until eZ Cash is selected -->
-                <div id="bj-pay-locked-panel" class="bj-pay-locked-panel">
-                    <div class="bj-locked-title">COMING SOON ⏳</div>
-                    <div class="bj-locked-sub">Coming Soon - Currently only eZ Cash is available.</div>
-                    <button type="button" id="bj-back-to-ezcash" class="bj-pay-locked-btn">Select eZ Cash ✅</button>
-                </div>
-
-                <!-- Revealed ONLY after selecting eZ Cash -->
-                <div id="bj-ez-details-wrap" style="display: none;">
-                    <div class="ez-section">
-                        <span class="ez-number" id="ezNumber">0768795346</span>
-                        <button type="button" class="copy-btn" onclick="copyEZ()"><i class="fas fa-copy"></i> Copy</button>
-                        <span id="copyMessage" class="copy-message">Copied!</span>
-                    </div>
-
-                    <div id="bj-after-pay-box" class="bj-after-pay-box">
-                        <strong>After payment:</strong>
-                        <span>Pay the amount for your selected pack, then send your payment receipt and your Free Fire Game UID. We will check your order and complete your Top Up.</span>
-                    </div>
-
-                    <!-- Direct FormSubmit multipart form with hidden iframe -->
-                    <form id="orderForm" class="order-form" action="https://formsubmit.co/bajiyatopup@gmail.com" method="POST" enctype="multipart/form-data" target="hiddenFrame">
-                        <input type="hidden" name="_captcha" value="false">
-                        <input type="hidden" name="_template" value="table">
-                        <input type="hidden" name="_subject" id="dynamicSubject" value="🛒 NEW BAJIYA TOPUP ORDER">
-                        <input type="hidden" name="_replyto" value="customer@bajiya.com">
-
-                        <div class="form-group">
-                            <label for="packageSelect"><i class="fas fa-crown"></i> Select Package</label>
-                            <select id="packageSelect" name="Package" required>
-                                <option value="" disabled selected>✦ Choose a package ✦</option>
-                                <option value="Diamond ×25">💎 Diamond ×25 — LKR 85</option>
-                                <option value="Diamond ×100">💎 Diamond ×100 — LKR 295</option>
-                                <option value="Diamond ×310">💎 Diamond ×310 — LKR 870</option>
-                                <option value="Diamond ×520">💎 Diamond ×520 — LKR 1,480</option>
-                                <option value="Diamond ×1060">💎 Diamond ×1060 — LKR 2,790</option>
-                                <option value="Diamond ×2180">💎 Diamond ×2180 — LKR 5,990</option>
-                                <option value="Diamond ×5600">💎 Diamond ×5600 — LKR 13,900</option>
-                                <option value="Diamond ×11500">💎 Diamond ×11500 — LKR 28,500</option>
-                                <option value="weekly lite">✨ Weekly Lite — LKR 100</option>
-                                <option value="weekly">✨ Weekly — LKR 500</option>
-                                <option value="weekly max">✨ Weekly Max — LKR 600</option>
-                                <option value="monthly">✨ Monthly — LKR 2,470</option>
-                                <option value="vip pack">👑 Vip Pack — LKR 2,970</option>
-                                <option value="vip Max">👑 Vip Max — LKR 3,070</option>
-                                <option value="Super Vip">👑 Super Vip — LKR 4,470</option>
-                                <option value="Super Vip Max">👑 Super Vip Max — LKR 8,940</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="quantity"><i class="fas fa-sort-amount-up-alt"></i> Quantity</label>
-                            <input type="number" id="quantity" name="Quantity" min="1" max="10" value="1" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="userId"><i class="fas fa-id-card"></i> Your Game ID</label>
-                            <input type="text" id="userId" name="Game_ID" placeholder="Enter your Free Fire Game UID" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="receipt"><i class="fas fa-camera"></i> Upload Payment Receipt</label>
-                            <input type="file" id="receipt" name="attachment" accept="image/jpeg,image/png,image/jpg" required>
-                            <small class="bj-upload-hint">Max 8MB (JPG, PNG) - Receipt will be attached to email</small>
-                        </div>
-
-                        <button type="submit" class="submit-btn">⚡ Topup Confirm ⚡</button>
-                    </form>
-
-                    <p class="bj-auto-note">✅ Bajiya Auto ID Topup Center - We'll confirm within minutes</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- About Page -->
-        <div id="about-page" class="page">
-            <header class="page-header">
-                <h1 class="store-name">About Us</h1>
-            </header>
-            <section class="about-section">
-                <h2>Our Story</h2>
-                <div class="story-text">
-                    <span class="bj-story-heading">WELCOME TO BAJIYA STORE</span>
-                    <br><br>
-                    𝗧𝗼𝗽 𝘂𝗽 𝘆𝗼𝘂𝗿 𝗳𝗮𝘃𝗼𝗿𝗶𝘁𝗲 𝗴𝗮𝗺𝗲𝘀 𝗹𝗶𝗸𝗲 𝗙𝗿𝗲𝗲 𝗙𝗶𝗿𝗲 𝗾𝘂𝗶𝗰𝗸𝗹𝘆 𝗮𝗻𝗱 𝗲𝗮𝘀𝗶𝗹𝘆 𝗮𝗻𝘆𝘄𝗵𝗲𝗿𝗲 𝘄𝗶𝘁𝗵 𝘁𝗵𝗲 𝗯𝗲𝘀𝘁 𝘁𝗼𝗽-𝘂𝗽 𝗽𝗹𝗮𝘁𝗳𝗼𝗿𝗺 𝗶𝗻 𝗦𝗿𝗶 𝗟𝗮𝗻𝗸𝗮 𝗮𝘁 𝗹𝗼𝘄 𝗽𝗿𝗶𝗰𝗲𝘀 💎
-                    <br><br>
-                    ✅𝟭𝟬𝟬% 𝙎𝙚𝙘𝙪𝙧𝙚 &amp; 𝙏𝙧𝙪𝙨𝙩𝙚𝙙 𝙎𝙏𝙊𝙍𝙀<br>
-                    ✅𝙁𝘼𝙎𝙏 𝟮𝟰𝙃𝙧 𝙎𝙀𝙍𝙑𝙄𝘾𝙀<br>
-                    ✅𝙇𝙊𝙒𝙀𝙎𝙏 𝙋𝙍𝙄𝘾𝙀𝙎 𝘼𝙉𝘿 𝙊𝙁𝙁𝙀𝙍𝙎
-                    <br><br>
-                    🔖We are committed to providing a simple, fast, and reliable service for all our customers across Sri Lanka.
-                    <br><br>
-                    Our main goal is to make your experience easy from start to finish. You can browse our services, place your order, and complete your payment without any complications. We believe in transparency, trust, and excellent customer support.
-                    <br><br>
-                    Currently, we offer eZ Cash as our payment option. eZ Cash is one of the most popular and easiest payment methods in Sri Lanka, and it allows many of our customers to pay quickly and safely using their mobile phone. We chose eZ Cash as our first payment method because it is simple, secure, and accessible to everyone.
-                    <br><br>
-                    At the moment, only the eZ Cash payment option is available from us. We are currently working on adding more payment options for your convenience. In the future, we will add other payment options as requested by our customers. We will inform all our customers as soon as new payment methods are available.
-                    <br><br>
-                    <span class="bj-story-subheading">How To Top Up</span>
-                    <br><br>
-                    When you Top Up, first select the pack you need. Then pay the amount for the selected pack through the eZ Cash payment option. After you have paid, you only need to send us the payment receipt. Once we receive your receipt, your Top Up will be checked quickly and your Top Up will be Done ✅
-                    <br><br>
-                    Thank you for choosing us and for trusting our service. We will continue to improve our website and our services to give you the best experience possible. If you have any questions or need any help, please feel free to contact us at any time.
-                    <br><br>
-                    @𝘽𝘼𝙅𝙄𝙔𝘼 : 𝘽𝙀𝙎𝙏 𝙁𝙍𝙀𝙀 𝙁𝙄𝙍𝙀 𝘾𝙤𝙣𝙩𝙚𝙣𝙩 𝘾𝙧𝙚𝙖𝙩𝙤𝙧 𝘼𝙉𝘿 𝙇𝙊𝙒 𝙋𝙍𝙄𝘾𝙀 𝙁𝘼𝙎𝙏 𝙏𝙊𝙋𝙐𝙋 𝙎𝙀𝙇𝙀𝙍 𝙞𝙣 𝙎𝙍𝙄 𝙇𝘼𝙉𝙆𝘼 🇱🇰
-                </div>
-
-                <div class="social-buttons">
-                    <a href="https://wa.me/94771317084" target="_blank" rel="noopener noreferrer" class="social-btn whatsapp-btn">
-                        <i class="fab fa-whatsapp"></i> WhatsApp
-                    </a>
-                    <a href="https://t.me/bajiyaeditz" target="_blank" rel="noopener noreferrer" class="social-btn telegram-btn">
-                        <i class="fab fa-telegram"></i> Telegram
-                    </a>
-                </div>
-
-                <h2>Contact Us</h2>
-                <p><i class="fas fa-phone"></i> +94 77 131 7084</p>
-                <p><i class="fas fa-envelope"></i> bajiyatopup@gmail.com</p>
-                <p><i class="fas fa-map-marker-alt"></i> Kandy, Sri Lanka</p>
-            </section>
-        </div>
-    </main>
-
-    <!-- Coming Soon Payment Methods Modal -->
-    <div id="bj-pay-toast" role="dialog" aria-modal="true" aria-labelledby="bj-pay-modal-title">
-        <div class="bj-pay-popup-card">
-            <div id="bj-pay-modal-title" class="bj-pay-modal-title">PAYMENT METHODS</div>
-            <div class="bj-pay-popup-body">
-                <div class="bj-pay-list-box">
-                    <div class="bj-pay-avail-row">eZ Cash - AVAILABLE ✅</div>
-                    <div class="bj-pay-soon-row">Binance - <span>COMING SOON ⏳</span></div>
-                    <div class="bj-pay-soon-row">LankaQR - <span>COMING SOON ⏳</span></div>
-                    <div class="bj-pay-soon-row">Visa - <span>COMING SOON ⏳</span></div>
-                    <div class="bj-pay-soon-row">MasterCard - <span>COMING SOON ⏳</span></div>
-                    <div class="bj-pay-soon-row">iPay - <span>COMING SOON ⏳</span></div>
-                </div>
-                <div class="bj-pay-yellow-notice">
-                    <p>At the moment, only eZ Cash is available. Other payment methods will be added soon.</p>
-                    <p>Please pay only through eZ Cash for now. Pay the amount for your selected pack, then send your payment receipt and your Free Fire Game UID. We will check your order and complete your Top Up.</p>
-                </div>
-            </div>
-            <button type="button" id="bj-pay-popup-ok" class="bj-pay-popup-btn">OK</button>
-        </div>
+        <div>Binance - <span style="color:#94a3b8;">COMING SOON ⏳</span></div>
+        <div>LankaQR - <span style="color:#94a3b8;">COMING SOON ⏳</span></div>
+        <div>Visa - <span style="color:#94a3b8;">COMING SOON ⏳</span></div>
+        <div>MasterCard - <span style="color:#94a3b8;">COMING SOON ⏳</span></div>
+        <div>iPay - <span style="color:#94a3b8;">COMING SOON ⏳</span></div>
+      </div>
+      <div class="after-pay-box" style="margin-top:12px;margin-bottom:14px;">
+        <p style="margin-bottom:6px;">At the moment, only eZ Cash is available. Other payment methods will be added soon.</p>
+        <p>Please pay only through eZ Cash for now. Pay the amount for your selected pack, then send your payment receipt and your Free Fire Game UID. We will check your order and complete your Top Up.</p>
+      </div>
+      <button type="button" class="intro-btn-primary" style="margin-bottom:0;" onclick="closePayModal()">OK</button>
     </div>
+  </div>
 
-    <!-- Add Review Modal -->
-    <div id="bj-review-modal" class="bj-modal-bg" role="dialog" aria-modal="true">
-        <div class="bj-modal-card">
-            <div class="bj-modal-title">ADD YOUR REVIEW ⚡</div>
-            <div class="bj-modal-sub">Share your top-up experience at BAJIYA TOP UP STORE 💎</div>
-            <div id="bj-star-picker" class="bj-star-picker"></div>
-            <input id="bj-rev-author" type="text" maxlength="32" placeholder="Your Name / Gamer Tag">
-            <textarea id="bj-rev-text" rows="3" maxlength="160" placeholder="e.g. Supirima topup store eka ⚡"></textarea>
-            <div class="bj-modal-actions">
-                <button type="button" id="bj-rev-cancel" class="bj-cancel-btn">CANCEL</button>
-                <button type="button" id="bj-rev-post" class="bj-add-btn bj-modal-post-btn">POST REVIEW ⚡</button>
-            </div>
-        </div>
+  <!-- ADD REVIEW MODAL -->
+  <div id="reviewModal" class="modal-backdrop" onclick="if(event.target===this) closeReviewModal()">
+    <div class="dialog-card">
+      <h3>ADD YOUR REVIEW ⚡</h3>
+      <p style="font-size:12.5px;color:var(--muted);">Share your top-up experience at BAJIYA TOP UP STORE 💎</p>
+      <div class="star-pick" id="starPick"></div>
+      <input id="revAuthorInput" type="text" placeholder="Your Name / Gamer Tag" class="form-ctrl" style="margin-bottom:10px;" />
+      <textarea id="revQuoteInput" rows="3" placeholder="e.g. Supirima topup store eka ⚡" class="form-ctrl" style="margin-bottom:12px;resize:none;"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="intro-btn-secondary" style="margin-bottom:0;" onclick="closeReviewModal()">CANCEL</button>
+        <button type="button" class="intro-btn-primary" style="margin-bottom:0;" onclick="submitReview()">POST ⚡</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Order Processing Modal -->
-    <div id="processingOverlay" class="processing-overlay">
-        <div class="processing-card">
-            <div id="processingSpinner" class="spinner"></div>
-            <div id="processingMessage" class="processing-message">Processing...</div>
-            <div id="processingDetail" class="processing-detail">Please wait, we're sending your order to Bajiya Store.</div>
-        </div>
+  <!-- PROCESSING OVERLAY -->
+  <div id="processingOverlay" class="modal-backdrop">
+    <div class="dialog-card" style="text-align:center;padding:28px 20px;">
+      <div class="spinner"></div>
+      <h3 style="margin-bottom:6px;">Submitting Your Order...</h3>
+      <p style="font-size:13px;color:var(--muted);">Your receipt is being attached. Please wait.</p>
     </div>
+  </div>
 
-    <iframe name="hiddenFrame" style="display:none;"></iframe>
+  <iframe name="hiddenFrame" style="display:none;"></iframe>
 
-    <script src="script.js"></script>
+  <script>
+    // --- Live Intro Popup ---
+    function openIntro() {
+      document.getElementById('liveIntroOverlay').classList.add('open');
+    }
+    function closeIntro(targetPage) {
+      document.getElementById('liveIntroOverlay').classList.remove('open');
+      try { localStorage.setItem('bj_intro_seen', '1'); } catch (e) {}
+      if (targetPage) showPage(targetPage);
+    }
+    (function initIntro() {
+      try {
+        if (!localStorage.getItem('bj_intro_seen')) openIntro();
+      } catch (e) { openIntro(); }
+    })();
+
+    // --- Page Navigation ---
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+      document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+      var pg = document.getElementById(id + '-page');
+      var nb = document.getElementById('nav-' + id);
+      if (pg) pg.classList.add('active');
+      if (nb) nb.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Hero Slider ---
+    var slides = [
+      'https://i.postimg.cc/pLFbvFJd/banner-update-dsx-creation.jpg',
+      'https://i.ibb.co/PGVNSXx4/baiya-pynmr-pngw.png',
+      'https://i.ibb.co/Y7GmL5mM/ai-repair-20260403213619128-jpg.png'
+    ];
+    var slideIdx = 0;
+    function setSlide(i) {
+      slideIdx = (i + slides.length) % slides.length;
+      var img = document.getElementById('sliderImg');
+      if (img) img.src = slides[slideIdx];
+      document.querySelectorAll('.slider-dot').forEach(function(d, k) {
+        d.classList.toggle('active', k === slideIdx);
+      });
+    }
+    setInterval(function() { if (!document.hidden) setSlide(slideIdx + 1); }, 6000);
+
+    // --- Packages & Fallback SVGs ---
+    var diamondSvg = '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="84" height="84" rx="22" fill="#0b1528" stroke="#38bdf8" stroke-width="2.5"/><polygon points="28,26 68,26 82,44 48,78 14,44" fill="#38bdf8"/><polygon points="28,26 68,26 60,44 36,44" fill="#bae6fd"/></svg>';
+    var memberSvg = '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="84" height="84" rx="22" fill="#181204" stroke="#ffd000" stroke-width="2.5"/><path d="M18 66 L22 34 L38 48 L48 26 L58 48 L74 34 L78 66 Z" fill="#ffd000"/><rect x="20" y="68" width="56" height="7" rx="3.5" fill="#ffd000"/></svg>';
+
+    var diamondPacks = [
+      { title: 'Diamond ×25', price: 'LKR 85', val: 'Diamond ×25 (LKR 85)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×100', price: 'LKR 295', val: 'Diamond ×100 (LKR 295)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×310', price: 'LKR 870', val: 'Diamond ×310 (LKR 870)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×520', price: 'LKR 1480', val: 'Diamond ×520 (LKR 1480)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×1060', price: 'LKR 2790', val: 'Diamond ×1060 (LKR 2790)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×2180', price: 'LKR 5990', val: 'Diamond ×2180 (LKR 5990)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×5600', price: 'LKR 13900', val: 'Diamond ×5600 (LKR 13900)', img: 'https://files.catbox.moe/xx6e0h.png' },
+      { title: 'Diamond ×11500', price: 'LKR 28500', val: 'Diamond ×11500 (LKR 28500)', img: 'https://files.catbox.moe/xx6e0h.png' }
+    ];
+
+    var membershipPacks = [
+      { title: 'Weekly Lite', price: 'LKR 100', val: 'Weekly Lite (LKR 100)', img: 'https://files.catbox.moe/62d7bh.png' },
+      { title: 'Weekly', price: 'LKR 500', val: 'Weekly (LKR 500)', img: 'https://files.catbox.moe/9mjdk7.png' },
+      { title: 'Weekly Max', price: 'LKR 600', val: 'Weekly Max (LKR 600)', img: 'https://files.catbox.moe/hgmq0b.png' },
+      { title: 'Monthly', price: 'LKR 2470', val: 'Monthly (LKR 2470)', img: 'https://files.catbox.moe/07o1cr.png' },
+      { title: 'Vip Pack', price: 'LKR 2970', val: 'Vip Pack (LKR 2970)', img: 'https://files.catbox.moe/lr8vrx.png' },
+      { title: 'Vip Max', price: 'LKR 3070', val: 'Vip Max (LKR 3070)', img: 'https://files.catbox.moe/a6t2t8.png' },
+      { title: 'Super Vip', price: 'LKR 4470', val: 'Super Vip (LKR 4470)', img: 'https://files.catbox.moe/ta4zsc.png' },
+      { title: 'Super Vip Max', price: 'LKR 8940', val: 'Super Vip Max (LKR 8940)', img: 'https://files.catbox.moe/zpjtng.png' }
+    ];
+
+    function renderPacks(gridId, list, fallbackSvg) {
+      var grid = document.getElementById(gridId);
+      if (!grid) return;
+      grid.innerHTML = '';
+      list.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'pack-card';
+        card.innerHTML =
+          '<img class="pack-img" src="' + item.img + '" alt="' + item.title + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" />' +
+          '<div class="pack-svg-fallback">' + fallbackSvg + '</div>' +
+          '<h3>' + item.title + '</h3>' +
+          '<button type="button" class="pack-price-btn">' + item.price + '</button>';
+        card.onclick = function() {
+          var sel = document.getElementById('packageSelect');
+          if (sel) sel.value = item.val;
+          showPage('order');
+        };
+        grid.appendChild(card);
+      });
+    }
+    renderPacks('diamondGrid', diamondPacks, diamondSvg);
+    renderPacks('membershipGrid', membershipPacks, memberSvg);
+
+    // --- Payment Slider (Unselected initially, auto-glides) ---
+    var payMethods = [
+      { id: 'ezcash', name: 'eZ Cash', active: true, img: 'https://i.ibb.co/trZDHdt/images.jpg' },
+      { id: 'binance', name: 'Binance', active: false, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="37" fill="#0B0E11"/><g transform="translate(50 50) rotate(45)" fill="#F3BA2F"><rect x="-19" y="-19" width="23.5" height="9"/><rect x="-19" y="-19" width="9" height="23.5"/><rect x="-4.5" y="-4.5" width="9" height="9"/><rect x="-19" y="10" width="9" height="9"/><rect x="10" y="-19" width="9" height="9"/><rect x="-4.5" y="10" width="23.5" height="9"/><rect x="10" y="-4.5" width="9" height="23.5"/></g></svg>' },
+      { id: 'lankaqr', name: 'LankaQR', active: false, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1D1A53"/><text x="50" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16"><tspan fill="#fff">LANKA</tspan><tspan fill="#ef4444">QR</tspan></text></svg>' },
+      { id: 'visa', name: 'Visa', active: false, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><text x="50" y="61" text-anchor="middle" font-family="Arial Black,sans-serif" font-style="italic" font-weight="900" font-size="28" fill="#1434CB">VISA</text></svg>' },
+      { id: 'mastercard', name: 'MasterCard', active: false, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#121622"/><circle cx="38" cy="48" r="21" fill="#EB001B"/><circle cx="62" cy="48" r="21" fill="#F79E1B" fill-opacity="0.9"/></svg>' },
+      { id: 'ipay', name: 'iPay', active: false, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="38" fill="#1E3A8A"/><text x="50" y="58" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="26" fill="#fff">iPay</text></svg>' }
+    ];
+
+    var selectedPay = null;
+    var payPauseUntil = 0;
+    var payDir = 1;
+
+    function buildPaySlider() {
+      var slider = document.getElementById('paySlider');
+      var dots = document.getElementById('payDots');
+      if (!slider || !dots) return;
+      slider.innerHTML = '';
+      dots.innerHTML = '';
+      payMethods.forEach(function(m, idx) {
+        var c = document.createElement('div');
+        c.className = 'pay-card' + (m.active ? '' : ' soon');
+        c.dataset.id = m.id;
+        c.innerHTML =
+          '<span class="pay-badge ' + (m.active ? 'avail' : 'soon') + '">' + (m.active ? 'AVAILABLE ✅' : 'SOON') + '</span>' +
+          '<div class="pay-logo-box">' + (m.img ? '<img src="' + m.img + '" alt="' + m.name + '">' : m.svg) + '</div>' +
+          '<div class="pay-label">' + m.name + '</div>';
+        c.onclick = function() {
+          payPauseUntil = Date.now() + 3500;
+          selectPayMethod(m.id);
+          if (!m.active) openPayModal();
+        };
+        slider.appendChild(c);
+
+        var dot = document.createElement('span');
+        dot.className = 'pay-dot' + (idx === 0 ? ' active' : '');
+        dots.appendChild(dot);
+      });
+
+      var pause = function() { payPauseUntil = Date.now() + 3500; };
+      slider.addEventListener('touchstart', pause, { passive: true });
+      slider.addEventListener('pointerdown', pause, { passive: true });
+      slider.addEventListener('scroll', function() {
+        var max = slider.scrollWidth - slider.clientWidth;
+        if (max <= 0) return;
+        var activeIdx = Math.round((slider.scrollLeft / max) * (payMethods.length - 1));
+        dots.querySelectorAll('.pay-dot').forEach(function(d, k) {
+          d.classList.toggle('active', k === activeIdx);
+        });
+      }, { passive: true });
+    }
+
+    function selectPayMethod(id) {
+      selectedPay = id;
+      var isEz = (id === 'ezcash');
+      document.getElementById('ezOrderSection').style.display = isEz ? 'block' : 'none';
+      document.getElementById('lockedPanel').style.display = isEz ? 'none' : 'block';
+      document.querySelectorAll('.pay-card').forEach(function(card) {
+        card.classList.toggle('active', card.dataset.id === id);
+      });
+    }
+
+    function openPayModal() { document.getElementById('payModal').classList.add('open'); }
+    function closePayModal() { document.getElementById('payModal').classList.remove('open'); }
+
+    buildPaySlider();
+    setInterval(function() {
+      var slider = document.getElementById('paySlider');
+      if (!slider || document.hidden || selectedPay !== null || slider.offsetParent === null) return;
+      if (Date.now() < payPauseUntil) return;
+      var max = slider.scrollWidth - slider.clientWidth;
+      if (max <= 4) return;
+      var next = slider.scrollLeft + payDir * 2;
+      if (next >= max) {
+        slider.scrollLeft = max;
+        payDir = -1;
+        payPauseUntil = Date.now() + 650;
+      } else if (next <= 0) {
+        slider.scrollLeft = 0;
+        payDir = 1;
+        payPauseUntil = Date.now() + 650;
+      } else {
+        slider.scrollLeft = next;
+      }
+    }, 55);
+
+    function copyEZ() {
+      var btn = document.getElementById('copyEzBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('0768795346').catch(function(){});
+      }
+      btn.textContent = '✅ Copied!';
+      setTimeout(function() { btn.textContent = '📋 Copy'; }, 1800);
+    }
+
+    // --- Order Form Submit ---
+    var orderForm = document.getElementById('orderForm');
+    var hiddenFrame = document.querySelector('iframe[name="hiddenFrame"]');
+    if (orderForm && hiddenFrame) {
+      orderForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var pkg = document.getElementById('packageSelect').value;
+        var qty = document.getElementById('quantity').value;
+        var uid = document.getElementById('userId').value.trim();
+        var file = document.getElementById('receipt').files[0];
+
+        if (!pkg) { alert('Please select a package.'); return; }
+        if (!uid) { alert('Please enter your Free Fire Game UID.'); return; }
+        if (!file) { alert('Please upload your payment receipt.'); return; }
+        if (file.size > 8 * 1024 * 1024) { alert('Receipt must be under 8MB.'); return; }
+
+        document.getElementById('dynamicSubject').value = '🛒 NEW ORDER: ' + pkg + ' x' + qty + ' | Game UID: ' + uid;
+        document.getElementById('processingOverlay').classList.add('open');
+
+        var done = false;
+        var timer = setTimeout(function() {
+          if (done) return;
+          done = true;
+          document.getElementById('processingOverlay').classList.remove('open');
+          alert('⚠️ Request timed out. Please check your internet or contact us on WhatsApp.');
+        }, 20000);
+
+        hiddenFrame.onload = function() {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          document.getElementById('processingOverlay').classList.remove('open');
+          alert('✅ Order submitted successfully!\n\nPackage: ' + pkg + '\nQuantity: ' + qty + '\nGame UID: ' + uid + '\n\nOur team will verify and complete your Top Up within minutes.');
+          orderForm.reset();
+          hiddenFrame.onload = null;
+        };
+        orderForm.submit();
+      });
+    }
+
+    // --- Loved By Gamers Reviews ---
+    var seedReviews = [
+      { author: 'Roshani Sampath', quote: 'Supirima topup store eka! ⚡💎', rating: 5 },
+      { author: 'Kaveesha Pathum', quote: 'Supirima web eka, instant diamonds!', rating: 5 },
+      { author: 'Prasad Madushan', quote: 'Fast and safe top up ⚡❤️', rating: 5 },
+      { author: 'Pasindu Rajapaksha', quote: 'The best topup center in Sri Lanka.', rating: 5 },
+      { author: 'Dilshan Perera', quote: 'Free Fire weekly pass seconds walin awa 🔥', rating: 5 },
+      { author: 'Tharushi Silva', quote: '100% trusted, lowest LKR diamond rates 💎', rating: 5 }
+    ];
+
+    function getReviews() {
+      try {
+        var saved = JSON.parse(localStorage.getItem('bj_reviews') || '[]');
+        if (Array.isArray(saved) && saved.length) return saved.concat(seedReviews);
+      } catch (e) {}
+      return seedReviews;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m];
+      });
+    }
+
+    function buildReviewCards(list) {
+      var doubled = list.concat(list);
+      return doubled.map(function(r) {
+        var stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+        return '<div class="rev-card">' +
+          '<div class="rev-top">' +
+            '<div class="rev-avatar">' + escapeHtml(r.author.charAt(0).toUpperCase()) + '</div>' +
+            '<div><div class="rev-name">' + escapeHtml(r.author) + '</div><div class="rev-verified">✔ VERIFIED BUYER</div></div>' +
+          '</div>' +
+          '<div class="rev-quote">"' + escapeHtml(r.quote) + '"</div>' +
+          '<div class="rev-stars">' + stars + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderReviews() {
+      var all = getReviews();
+      var r1 = all.filter(function(_, i) { return i % 2 === 0; });
+      var r2 = all.filter(function(_, i) { return i % 2 === 1; });
+      document.getElementById('revRow1').innerHTML = buildReviewCards(r1.length ? r1 : all);
+      document.getElementById('revRow2').innerHTML = buildReviewCards(r2.length ? r2 : all);
+    }
+    renderReviews();
+
+    var revStars = 5;
+    function renderStarPicker() {
+      var box = document.getElementById('starPick');
+      box.innerHTML = '';
+      for (var i = 1; i <= 5; i++) {
+        (function(val) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'star-btn' + (val <= revStars ? ' on' : '');
+          b.textContent = '★';
+          b.onclick = function() { revStars = val; renderStarPicker(); };
+          box.appendChild(b);
+        })(i);
+      }
+    }
+    function openReviewModal() { revStars = 5; renderStarPicker(); document.getElementById('reviewModal').classList.add('open'); }
+    function closeReviewModal() { document.getElementById('reviewModal').classList.remove('open'); }
+    function submitReview() {
+      var a = document.getElementById('revAuthorInput').value.trim();
+      var q = document.getElementById('revQuoteInput').value.trim();
+      if (!a || !q) { alert('Please enter your name and review.'); return; }
+      try {
+        var saved = JSON.parse(localStorage.getItem('bj_reviews') || '[]');
+        saved.unshift({ author: a, quote: q, rating: revStars });
+        localStorage.setItem('bj_reviews', JSON.stringify(saved.slice(0, 20)));
+      } catch (e) {}
+      document.getElementById('revAuthorInput').value = '';
+      document.getElementById('revQuoteInput').value = '';
+      closeReviewModal();
+      renderReviews();
+    }
+
+    // --- Smooth Golden Sparks Canvas ---
+    (function initSparks() {
+      var canvas = document.getElementById('sparksCanvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var w = 0, h = 0;
+      var sparks = [];
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      for (var i = 0; i < 24; i++) {
+        sparks.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2,
+          vy: 0.35 + Math.random() * 0.65,
+          vx: (Math.random() - 0.5) * 0.35,
+          a: 0.25 + Math.random() * 0.55
+        });
+      }
+      function tick() {
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, w, h);
+          for (var i = 0; i < sparks.length; i++) {
+            var s = sparks[i];
+            s.y -= s.vy;
+            s.x += s.vx;
+            if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 208, 0, ' + s.a + ')';
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>
-            
-        
